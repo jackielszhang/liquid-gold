@@ -4,6 +4,7 @@ import LiquidGoldShared
 
 struct RootView: View {
     @Environment(FuelSettingsStore.self) private var settingsStore
+    @Environment(\.scenePhase) private var scenePhase
     @State private var loadedPayload: LoadedFuelPayload?
     @State private var isLoading = false
     @State private var errorMessage: String?
@@ -30,7 +31,16 @@ struct RootView: View {
         .preferredColorScheme(.dark)
         .tint(LiquidGoldTheme.ink)
         .background(LiquidGoldTheme.background.ignoresSafeArea())
-        .task { await loadData() }
+        .task {
+            while !Task.isCancelled {
+                await loadData()
+                do { try await Task.sleep(for: .seconds(300)) }
+                catch { break }
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await loadData() } }
+        }
     }
 
     private var dashboard: some View {
@@ -118,6 +128,7 @@ struct RootView: View {
 
     @MainActor
     private func loadData() async {
+        guard !isLoading else { return }
         isLoading = true
         defer { isLoading = false }
         do {
@@ -297,7 +308,7 @@ private struct SnapshotHero: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                PanelLabel(text: "01 / PUMP PRICE")
+                PanelLabel(text: snapshot.selection.fuelType == .diesel50ppm ? "01 / WHOLESALE PRICE" : "01 / PUMP PRICE")
                 Spacer()
                 Image(systemName: "asterisk")
                     .font(LiquidGoldTheme.mono(16, weight: .bold))
@@ -314,6 +325,14 @@ private struct SnapshotHero: View {
             }
             .font(LiquidGoldTheme.mono(11, weight: .bold))
             .tracking(0.6)
+            Text("EFFECTIVE / \(PriceFormatter.shortDate(snapshot.priceEffectiveDate).uppercased())")
+                .font(LiquidGoldTheme.mono(10))
+                .foregroundStyle(LiquidGoldTheme.muted)
+            if snapshot.selection.fuelType == .diesel50ppm {
+                Text("Diesel pump prices vary by station.")
+                    .font(LiquidGoldTheme.mono(10))
+                    .foregroundStyle(LiquidGoldTheme.muted)
+            }
             Rectangle().fill(LiquidGoldTheme.rule).frame(height: 1)
             HStack {
                 Text("NEXT / \(PriceFormatter.currencyPerLitre(cents: snapshot.nextPrice))")

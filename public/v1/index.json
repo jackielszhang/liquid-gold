@@ -1,22 +1,22 @@
 {
   "schema_version": 2,
   "api_version": "v1",
-  "generated_at": "2026-11-30T19:22:53Z",
+  "generated_at": "2026-12-04T11:43:18Z",
   "disclaimer": "Unofficial scrape of public CEF/DMPR figures. Not government data. Best-effort; may lag or fail if upstream layouts change.",
   "available_months": [
-    "2026-10",
-    "2026-11"
+    "2026-11",
+    "2026-12"
   ],
-  "current_month": "2026-11",
-  "previous_month": "2026-10",
+  "current_month": "2026-12",
+  "previous_month": "2026-11",
   "links": {
     "latest": "./latest.json",
     "current_month": "./months/current.json",
     "previous_month": "./months/previous.json",
     "openapi": "./openapi.json",
     "months": {
-      "2026-10": "./months/2026-10.json",
-      "2026-11": "./months/2026-11.json"
+      "2026-11": "./months/2026-11.json",
+      "2026-12": "./months/2026-12.json"
     }
   },
   "attribution": {

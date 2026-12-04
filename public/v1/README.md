@@ -8,7 +8,7 @@ Unofficial, best-effort South African fuel prices. Free static JSON.
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | [`/latest.json`](./latest.json) | Current pump prices + latest CEF forecast + recommendation |
+| GET | [`/latest.json`](./latest.json) | Petrol pump prices, diesel wholesale prices, CEF forecast and recommendation |
 | GET | [`/months/current.json`](./months/current.json) | This calendar month (official + daily forecasts) |
 | GET | [`/months/previous.json`](./months/previous.json) | Last calendar month |
 | GET | [`/months/{yyyy-mm}.json`](./months/) | Specific month pack |
@@ -18,6 +18,8 @@ Unofficial, best-effort South African fuel prices. Free static JSON.
 ## Retention
 
 Only **current month** and **previous month** are kept. Older month files are deleted by the daily scraper.
+
+The pipeline checks four times daily. `last_updated` is the verification time; each price's `effective_date` and the forecast's `as_of_date` identify the underlying data. Forecasts also include their CEF review period and the effective date of the prices in the report. An expired or mismatched forecast has null changes and an `unknown` recommendation. Forecasts describe BFP pressure and exclude separate tax, levy and margin changes.
 
 ## Units
 

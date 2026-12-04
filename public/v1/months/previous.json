@@ -1,188 +1,195 @@
 {
   "schema_version": 2,
   "api_version": "v1",
-  "month": "2026-10",
-  "generated_at": "2026-10-31T12:40:24Z",
+  "month": "2026-11",
+  "generated_at": "2026-11-30T19:22:53Z",
   "disclaimer": "Unofficial scrape of public CEF/DMPR figures. Not government data. Best-effort; may lag or fail if upstream layouts change.",
   "official": {
-    "effective_date": "2026-10-07",
-    "adjustment_cents": {
-      "diesel_50ppm": 324
-    },
+    "effective_date": "2026-11-04",
+    "adjustment_cents": {},
     "prices": {
       "petrol_95": {
-        "coastal_cents_per_litre": 2938,
-        "inland_cents_per_litre": 3025
+        "coastal_cents_per_litre": 2937,
+        "inland_cents_per_litre": 3024
       },
       "diesel_50ppm": {
-        "coastal_cents_per_litre": 3193,
-        "inland_cents_per_litre": 3280
+        "coastal_cents_per_litre": 3073,
+        "inland_cents_per_litre": 3160
       }
     },
-    "source_url": "https://bit.ly/4rPpgud"
+    "source_url": "https://bit.ly/4sZwrAY"
   },
   "daily_forecasts": [
     {
-      "as_of_date": "2026-10-01",
-      "petrol_95_estimated_change_cents": 329,
-      "diesel_50ppm_estimated_change_cents": 319,
-      "direction": "up",
+      "as_of_date": "2026-11-02",
+      "petrol_95_estimated_change_cents": -107,
+      "diesel_50ppm_estimated_change_cents": 84,
+      "direction": "down",
       "diesel_50ppm_direction": "up",
+      "confidence": "medium",
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-02-11-2026.pdf"
+    },
+    {
+      "as_of_date": "2026-11-03",
+      "petrol_95_estimated_change_cents": -135,
+      "diesel_50ppm_estimated_change_cents": 72,
+      "direction": "down",
+      "diesel_50ppm_direction": "up",
+      "confidence": "medium",
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-03-11-2026.pdf"
+    },
+    {
+      "as_of_date": "2026-11-04",
+      "petrol_95_estimated_change_cents": -184,
+      "diesel_50ppm_estimated_change_cents": 19,
+      "direction": "down",
+      "diesel_50ppm_direction": "up",
+      "confidence": "medium",
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-04-11-2026.pdf"
+    },
+    {
+      "as_of_date": "2026-11-05",
+      "petrol_95_estimated_change_cents": -232,
+      "diesel_50ppm_estimated_change_cents": -35,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
       "confidence": "low",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-01-10-2026.pdf"
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-05-11-2026.pdf"
     },
     {
-      "as_of_date": "2026-10-05",
-      "petrol_95_estimated_change_cents": 471,
-      "diesel_50ppm_estimated_change_cents": 320,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
-      "confidence": "high",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-05-10-2026.pdf"
-    },
-    {
-      "as_of_date": "2026-10-06",
-      "petrol_95_estimated_change_cents": 458,
-      "diesel_50ppm_estimated_change_cents": 291,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
-      "confidence": "high",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-06-10-2026.pdf"
-    },
-    {
-      "as_of_date": "2026-10-08",
-      "petrol_95_estimated_change_cents": 335,
-      "diesel_50ppm_estimated_change_cents": 197,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
+      "as_of_date": "2026-11-06",
+      "petrol_95_estimated_change_cents": -254,
+      "diesel_50ppm_estimated_change_cents": -62,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
       "confidence": "low",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-08-10-2026.pdf"
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-06-11-2026.pdf"
     },
     {
-      "as_of_date": "2026-10-09",
-      "petrol_95_estimated_change_cents": 301,
-      "diesel_50ppm_estimated_change_cents": 176,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
+      "as_of_date": "2026-11-09",
+      "petrol_95_estimated_change_cents": -273,
+      "diesel_50ppm_estimated_change_cents": -85,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
+      "confidence": "high",
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-09-11-2026.pdf"
+    },
+    {
+      "as_of_date": "2026-11-10",
+      "petrol_95_estimated_change_cents": -297,
+      "diesel_50ppm_estimated_change_cents": -116,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
+      "confidence": "high",
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-10-11-2026.pdf"
+    },
+    {
+      "as_of_date": "2026-11-11",
+      "petrol_95_estimated_change_cents": -312,
+      "diesel_50ppm_estimated_change_cents": -134,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
+      "confidence": "high",
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-11-11-2026.pdf"
+    },
+    {
+      "as_of_date": "2026-11-12",
+      "petrol_95_estimated_change_cents": -323,
+      "diesel_50ppm_estimated_change_cents": -147,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
       "confidence": "low",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-09-10-2026.pdf"
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-12-11-2026.pdf"
     },
     {
-      "as_of_date": "2026-10-12",
-      "petrol_95_estimated_change_cents": 279,
-      "diesel_50ppm_estimated_change_cents": 159,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
-      "confidence": "high",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-12-10-2026.pdf"
-    },
-    {
-      "as_of_date": "2026-10-13",
-      "petrol_95_estimated_change_cents": 251,
-      "diesel_50ppm_estimated_change_cents": 150,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
-      "confidence": "high",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-13-10-2026.pdf"
-    },
-    {
-      "as_of_date": "2026-10-14",
-      "petrol_95_estimated_change_cents": 227,
-      "diesel_50ppm_estimated_change_cents": 146,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
-      "confidence": "high",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-14-10-2026.pdf"
-    },
-    {
-      "as_of_date": "2026-10-15",
-      "petrol_95_estimated_change_cents": 206,
-      "diesel_50ppm_estimated_change_cents": 138,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
+      "as_of_date": "2026-11-13",
+      "petrol_95_estimated_change_cents": -331,
+      "diesel_50ppm_estimated_change_cents": -154,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
       "confidence": "low",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-15-10-2026.pdf"
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-13-11-2026.pdf"
     },
     {
-      "as_of_date": "2026-10-16",
-      "petrol_95_estimated_change_cents": 184,
-      "diesel_50ppm_estimated_change_cents": 129,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
+      "as_of_date": "2026-11-16",
+      "petrol_95_estimated_change_cents": -340,
+      "diesel_50ppm_estimated_change_cents": -162,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
+      "confidence": "high",
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-16-11-2026.pdf"
+    },
+    {
+      "as_of_date": "2026-11-17",
+      "petrol_95_estimated_change_cents": -350,
+      "diesel_50ppm_estimated_change_cents": -175,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
+      "confidence": "high",
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-17-11-2026.pdf"
+    },
+    {
+      "as_of_date": "2026-11-18",
+      "petrol_95_estimated_change_cents": -361,
+      "diesel_50ppm_estimated_change_cents": -188,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
+      "confidence": "high",
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-18-11-2026.pdf"
+    },
+    {
+      "as_of_date": "2026-11-19",
+      "petrol_95_estimated_change_cents": -368,
+      "diesel_50ppm_estimated_change_cents": -200,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
       "confidence": "low",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-16-10-2026.pdf"
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-19-11-2026.pdf"
     },
     {
-      "as_of_date": "2026-10-19",
-      "petrol_95_estimated_change_cents": 167,
-      "diesel_50ppm_estimated_change_cents": 124,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
-      "confidence": "high",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-19-10-2026.pdf"
-    },
-    {
-      "as_of_date": "2026-10-20",
-      "petrol_95_estimated_change_cents": 152,
-      "diesel_50ppm_estimated_change_cents": 124,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
-      "confidence": "high",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-20-10-2026.pdf"
-    },
-    {
-      "as_of_date": "2026-10-21",
-      "petrol_95_estimated_change_cents": 137,
-      "diesel_50ppm_estimated_change_cents": 124,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
-      "confidence": "high",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-21-10-2026.pdf"
-    },
-    {
-      "as_of_date": "2026-10-22",
-      "petrol_95_estimated_change_cents": 127,
-      "diesel_50ppm_estimated_change_cents": 124,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
+      "as_of_date": "2026-11-20",
+      "petrol_95_estimated_change_cents": -376,
+      "diesel_50ppm_estimated_change_cents": -210,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
       "confidence": "low",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-22-10-2026.pdf"
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-20-11-2026.pdf"
     },
     {
-      "as_of_date": "2026-10-23",
-      "petrol_95_estimated_change_cents": 120,
-      "diesel_50ppm_estimated_change_cents": 129,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
-      "confidence": "low",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-23-10-2026.pdf"
-    },
-    {
-      "as_of_date": "2026-10-26",
-      "petrol_95_estimated_change_cents": 116,
-      "diesel_50ppm_estimated_change_cents": 132,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
+      "as_of_date": "2026-11-23",
+      "petrol_95_estimated_change_cents": -385,
+      "diesel_50ppm_estimated_change_cents": -224,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
       "confidence": "high",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-26-10-2026.pdf"
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-23-11-2026.pdf"
     },
     {
-      "as_of_date": "2026-10-27",
-      "petrol_95_estimated_change_cents": 112,
-      "diesel_50ppm_estimated_change_cents": 135,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
+      "as_of_date": "2026-11-24",
+      "petrol_95_estimated_change_cents": -393,
+      "diesel_50ppm_estimated_change_cents": -238,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
       "confidence": "high",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-27-10-2026.pdf"
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-24-11-2026.pdf"
     },
     {
-      "as_of_date": "2026-10-28",
-      "petrol_95_estimated_change_cents": 107,
-      "diesel_50ppm_estimated_change_cents": 135,
-      "direction": "up",
-      "diesel_50ppm_direction": "up",
+      "as_of_date": "2026-11-25",
+      "petrol_95_estimated_change_cents": -401,
+      "diesel_50ppm_estimated_change_cents": -250,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
+      "confidence": "high",
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-25-11-2026.pdf"
+    },
+    {
+      "as_of_date": "2026-11-26",
+      "petrol_95_estimated_change_cents": -407,
+      "diesel_50ppm_estimated_change_cents": -259,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
       "confidence": "low",
-      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/10/Daily-28-10-2026.pdf"
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/11/Daily-26-11-2026.pdf"
     }
   ]
 }

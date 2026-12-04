@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from scripts.fuel_calendar import today_sast
 
 
 # Columns on the CEF daily table, left to right after the label.
@@ -36,7 +37,7 @@ AVERAGE_RECOVERY_RE = re.compile(
     re.IGNORECASE,
 )
 # Recoveries always include a fractional part (e.g. 126.420 or (60.040)).
-RECOVERY_NUMBER_RE = re.compile(r"\(?-?\d{1,4}\.\d+\)?")
+RECOVERY_NUMBER_RE = re.compile(r"\(?-?\d[\d,]*\.\d+\)?")
 DAILY_FILENAME_DATE_RE = re.compile(r"Daily-(\d{2})-(\d{2})-(\d{4})", re.IGNORECASE)
 BASIC_FUEL_DATE_RE = re.compile(r"BASIC\s+FUEL\s+PRICE\s*[-–]\s*(\d{2})/(\d{2})/(\d{4})", re.IGNORECASE)
 
@@ -50,6 +51,10 @@ class Forecast:
     diesel_50ppm_direction: str
     confidence: str
     source_url: str
+    review_period_start: str | None = None
+    review_period_end: str | None = None
+    prices_effective_date: str | None = None
+    inland_prices: dict[str, int] | None = None
 
 
 def _direction(change: int | None) -> str:
@@ -70,7 +75,7 @@ def _parse_decimal(raw: str) -> Decimal:
 
 
 def _confidence(latest: date, prior: list[Decimal]) -> str:
-    age = (date.today() - latest).days
+    age = (today_sast() - latest).days
     if age >= 3:
         return "low"
     direction = {0 if value == 0 else (1 if value > 0 else -1) for value in prior}
@@ -136,8 +141,8 @@ def parse_cef_daily_pdf(path: Path, source_url: str) -> Forecast:
         raise ValueError("AVERAGE UNIT OVER/(UNDER) RECOVERY row not found")
 
     numbers = [_parse_cef_number(raw) for raw in RECOVERY_NUMBER_RE.findall(match.group("values"))]
-    if len(numbers) < 4:
-        raise ValueError(f"expected at least 4 recovery values, got {numbers!r}")
+    if len(numbers) != len(CEF_COLUMN_KEYS):
+        raise ValueError(f"expected 5 recovery values, got {numbers!r}")
 
     by_column = dict(zip(CEF_COLUMN_KEYS, numbers))
     petrol_recovery = by_column["petrol_95"]
@@ -145,6 +150,26 @@ def parse_cef_daily_pdf(path: Path, source_url: str) -> Forecast:
     petrol_change = _recovery_to_change_cents(petrol_recovery)
     diesel_change = _recovery_to_change_cents(diesel_recovery)
     as_of = _as_of_from_path_or_text(path, text)
+    period = re.search(r"(\d{2}/\d{2}/\d{4})\s*[-–]\s*(\d{2}/\d{2}/\d{4})", match.group(0))
+    period_start, period_end = [datetime.strptime(value, "%d/%m/%Y").date() for value in period.groups()]
+    if period_start > period_end or period_end != as_of:
+        raise ValueError("CEF review period does not match the report date")
+    price_dates: list[str] = []
+    inland_prices: dict[str, int] = {}
+    for label, fuel, column in (
+        ("GAUTENG PUMP PRICE AS FROM", "petrol_95", 0),
+        ("WHOLESALE PRICE AS FROM", "diesel_50ppm", 3),
+    ):
+        row = re.search(label + r"\s+(\d{2}/\d{2}/\d{4})\s+([^\n]+)", text, re.IGNORECASE)
+        if not row:
+            raise ValueError(f"CEF report missing {label} row")
+        price_dates.append(datetime.strptime(row.group(1), "%d/%m/%Y").date().isoformat())
+        values = row.group(2).split()
+        if len(values) != len(CEF_COLUMN_KEYS):
+            raise ValueError(f"unexpected CEF price columns: {values!r}")
+        inland_prices[fuel] = int(_parse_cef_number(values[column]).quantize(Decimal("1")))
+    if len(set(price_dates)) != 1:
+        raise ValueError("CEF petrol and diesel effective dates disagree")
 
     return Forecast(
         as_of_date=as_of.isoformat(),
@@ -154,6 +179,10 @@ def parse_cef_daily_pdf(path: Path, source_url: str) -> Forecast:
         diesel_50ppm_direction=_direction(diesel_change),
         confidence=_confidence(as_of, [petrol_recovery, diesel_recovery]),
         source_url=source_url,
+        review_period_start=period_start.isoformat(),
+        review_period_end=period_end.isoformat(),
+        prices_effective_date=price_dates[0],
+        inland_prices=inland_prices,
     )
 
 

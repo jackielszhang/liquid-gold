@@ -57,7 +57,7 @@ def calculate_recommendation(
         return {
             "action": "wait",
             "headline": "Wait if you can",
-            "body": "A lower price is currently estimated for the next adjustment.",
+            "body": "CEF basic fuel price pressure points lower. Tax, levy and margin changes can alter the final adjustment.",
             "reason": f"{fuel_label} is currently estimated to decrease by about {abs(change)}c/L.",
             "best_fill_up_date": next_adjustment_date,
             "next_price_cents_per_litre": next_price,
@@ -70,7 +70,7 @@ def calculate_recommendation(
         return {
             "action": "fill_now",
             "headline": "Fill before the next change",
-            "body": "A higher price is currently estimated for the next adjustment.",
+            "body": "CEF basic fuel price pressure points higher. Tax, levy and margin changes can alter the final adjustment.",
             "reason": f"{fuel_label} is currently estimated to increase by about {change}c/L.",
             "best_fill_up_date": _day_before(next_adjustment_date),
             "next_price_cents_per_litre": next_price,
@@ -80,7 +80,7 @@ def calculate_recommendation(
     return {
         "action": "fill_normally",
         "headline": "No strong price signal",
-        "body": "The next adjustment currently looks close enough to flat.",
+        "body": "CEF basic fuel price pressure is close to flat. Tax, levy and margin changes can alter the final adjustment.",
         "reason": f"The current {fuel_label.lower()} estimate is within {SIGNAL_CENTS}c/L of flat.",
         "best_fill_up_date": next_adjustment_date,
         "next_price_cents_per_litre": next_price,

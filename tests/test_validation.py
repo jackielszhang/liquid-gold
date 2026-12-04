@@ -37,6 +37,27 @@ BASE = {
 
 
 class ValidationTests(unittest.TestCase):
+    def test_cef_forecast_above_five_rand_is_valid(self) -> None:
+        payload = deepcopy(BASE)
+        payload["forecast"].update(
+            petrol_95_estimated_change_cents=-511,
+            diesel_50ppm_estimated_change_cents=-435,
+            diesel_50ppm_direction="down",
+        )
+        self.assertEqual(validate_dataset(payload, None), [])
+
+    def test_forecast_has_no_range_limit(self) -> None:
+        for change_key, direction_key in (
+            ("petrol_95_estimated_change_cents", "direction"),
+            ("diesel_50ppm_estimated_change_cents", "diesel_50ppm_direction"),
+        ):
+            for change in (-10000, 10000):
+                with self.subTest(fuel=change_key, change=change):
+                    payload = deepcopy(BASE)
+                    payload["forecast"][change_key] = change
+                    payload["forecast"][direction_key] = "down" if change < 0 else "up"
+                    self.assertEqual(validate_dataset(payload, None), [])
+
     def test_missing_petrol_95_side_fails(self) -> None:
         payload = deepcopy(BASE)
         del payload["prices"]["petrol_95"]["coastal_cents_per_litre"]

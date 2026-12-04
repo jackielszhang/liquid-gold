@@ -214,6 +214,7 @@ public struct LoadedFuelPayload {
 public struct FuelSnapshot: Equatable {
     public var selection: FuelSelection
     public var currentPrice: Int
+    public var priceEffectiveDate: Date?
     public var nextPrice: Int?
     public var change: Int?
     public var estimatedTankImpact: Int?

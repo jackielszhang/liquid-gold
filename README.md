@@ -26,11 +26,14 @@ Docs: [public/v1/README.md](public/v1/README.md)
 - Discovers the current DMPR fuel schedule ZIP and latest CEF daily Basic Fuel Price PDF.
 - Parses the CEF over/under-recovery row into a directional forecast (cents).
 - Reads Petrol 95 pump prices and Diesel 50ppm wholesale prices from labeled workbook tables.
+- When the DMPR listing is unavailable or out of date, applies CEF's official monthly announcement to a verified current or immediately preceding schedule. It never skips a missing month or applies the same change twice.
+- Requires prices effective for the current adjustment cycle and checks inland prices against the CEF daily report (within one cent for rounding).
 - Publishes `public/v1/*` and a compat copy at `public/fuel-data.json`.
 - Preserves the last known-good files by failing instead of overwriting on bad data.
 - Supports manual override via `data/manual-override.json`.
-- Runs daily on GitHub Actions (`06:15 UTC`) and commits updated JSON.
-- Deploys `public/` to GitHub Pages on pushes to `main`.
+- Checks sources four times daily on GitHub Actions (08:15, 12:15, 16:15 and 20:15 SAST), retrying failed updates up to three times.
+- One workflow updates, tests, commits and deploys the data; only the deploy job uses the Pages environment. Pipeline, override and public-data pushes to `main` also trigger it.
+- Retries a failed Pages deployment once, then verifies the live latest, index and current-month JSON against that run's files. A mismatch fails the workflow.
 
 ## Run locally
 
@@ -61,6 +64,7 @@ Hardcoded listing pages (not secrets):
 
 - Prices: [DMPR fuel prices](https://www.dmpr.gov.za/Branches/Petroleum-Resources/Fuel-Prices) → current schedule ZIP
 - Forecast: [CEF Daily Basic Fuel Price](https://cefgroup.co.za/daily-basic-fuel-price/) → newest `Daily-DD-MM-YYYY.pdf`
+- Official fallback: [CEF Monthly Press Release](https://cefgroup.co.za/monthly-press-release/) → newest announcement already in effect
 
 Diesel **0.005% sulphur** maps to `diesel_50ppm`. Do not use the 0.05% column.
 
@@ -108,11 +112,16 @@ Compat copy still written to `public/fuel-data.json` for older clients.
 - Cache the last successful JSON locally.
 - Show cached data when offline.
 - Treat data older than 48 hours as stale in the UI.
+- Check prices against the current South African adjustment cycle, independently of download time.
+- Hide forecasts, projected prices, tank savings and fill advice when the forecast is three calendar days old, the adjustment has passed, the source status is not OK, or the payload is stale. Keep the last price with its effective date visible.
+- Reload on app activation and every five minutes while the view is active; remote requests bypass the local HTTP cache.
 - If `status != "ok"`, keep using the cached last known-good payload.
 
 ## Limitations
 
 - Forecasts are informational only and not guaranteed.
 - The forecast logic trusts CEF’s average unit over/under-recovery for the current review period.
+- Forecasts describe basic fuel price pressure; announced tax, levy and margin changes can change the final adjustment. They are not guaranteed future pump prices.
+- A CEF report must identify the current price schedule and current review period before its forecast can produce advice. Expired forecasts publish as unavailable rather than receiving a new timestamp.
 - The GitHub repo must be **public**, and GitHub Pages must be enabled (Actions source), for the public API URL to work.
 - Scheduled Actions only run from the remote default branch — push the workflow, then use **Run workflow** once to verify.

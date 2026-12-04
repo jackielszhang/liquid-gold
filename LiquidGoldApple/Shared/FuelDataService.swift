@@ -40,7 +40,8 @@ public struct FuelDataService {
     }
 
     public func fetchRemotePayload() async throws -> FuelPayload {
-        let (data, response) = try await session.data(from: remoteURL)
+        let request = URLRequest(url: remoteURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+        let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse, 200..<300 ~= http.statusCode else {
             throw URLError(.badServerResponse)
         }

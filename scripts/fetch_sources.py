@@ -9,11 +9,14 @@ from __future__ import annotations
 import re
 import time
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
+from urllib.parse import unquote
+
+from scripts.fuel_calendar import today_sast
 
 
 USER_AGENT = "Mozilla/5.0 (compatible; LiquidGold/1.0; +https://github.com/jackielszhang/liquid-gold)"
@@ -22,6 +25,7 @@ MAX_RETRIES = 3
 
 # Stable listing page — not the daily file URLs themselves.
 CEF_DAILY_INDEX_URL = "https://cefgroup.co.za/daily-basic-fuel-price/"
+CEF_MONTHLY_INDEX_URL = "https://cefgroup.co.za/monthly-press-release/"
 
 DAILY_PDF_RE = re.compile(
     r"(https?://[^\s\"'<>]+/Daily-(\d{2})-(\d{2})-(\d{4})\.pdf)",
@@ -127,7 +131,8 @@ def _pick_year_page(index_html: str, base_url: str) -> str:
     for match in YEAR_PAGE_RE.finditer(index_html):
         year = int(match.group(1))
         slug = int(match.group(2))
-        candidates.append((year, slug, match.group(0)))
+        if year <= today_sast().year:
+            candidates.append((year, slug, match.group(0)))
     if not candidates:
         raise ValueError(f"no CEF year pages found at {base_url}")
     candidates.sort(reverse=True)
@@ -149,8 +154,35 @@ def discover_latest_cef_daily_pdf(index_url: str = CEF_DAILY_INDEX_URL) -> str:
         day, month, year = int(match.group(2)), int(match.group(3)), int(match.group(4))
         found.append((date(year, month, day), urljoin(year_final, match.group(1))))
 
+    found = [item for item in found if item[0] <= today_sast()]
     if not found:
         raise ValueError(f"no Daily-*.pdf links found on {year_page}")
     found.sort(key=lambda item: item[0], reverse=True)
     return found[0][1]
+
+
+def discover_latest_cef_release(today: date | None = None) -> str:
+    """Find the newest monthly announcement already in effect, including January rollover."""
+    today = today or today_sast()
+    index, index_url = fetch_text(CEF_MONTHLY_INDEX_URL)
+    pages = sorted(
+        {(int(m.group(1)), m.group(0)) for m in YEAR_PAGE_RE.finditer(index)
+         if int(m.group(1)) <= today.year},
+        reverse=True,
+    )
+    candidates: list[tuple[date, str]] = []
+    for _, page in pages[:2]:
+        html, final_url = fetch_text(page)
+        for href in re.findall(r'href=["\']([^"\']+)["\']', html, re.IGNORECASE):
+            match = re.search(r"Change[- ](\d{1,2})[- ]([A-Za-z]+)[- ](20\d{2})", unquote(href), re.IGNORECASE)
+            if not match or urlparse(urljoin(final_url, href)).hostname not in {"cefgroup.co.za", "www.cefgroup.co.za"}:
+                continue
+            effective = datetime.strptime(" ".join(match.groups()), "%d %B %Y").date()
+            if effective <= today and href.lower().endswith(".pdf"):
+                candidates.append((effective, urljoin(final_url, href)))
+        if candidates:
+            break
+    if not candidates:
+        raise ValueError(f"no effective CEF monthly announcement found at {index_url}")
+    return max(candidates)[1]
 

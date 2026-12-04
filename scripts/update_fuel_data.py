@@ -8,6 +8,7 @@ import sys
 from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -16,11 +17,13 @@ from scripts.calculate_recommendation import calculate_recommendation
 from scripts.fetch_sources import (
     CEF_DAILY_INDEX_URL,
     discover_latest_cef_daily_pdf,
+    discover_latest_cef_release,
     safe_download,
 )
 from scripts.publish_v1_api import publish_v1_api
 from scripts.sources import aa, cef, dmre
 from scripts.validate_data import validate_dataset
+from scripts.fuel_calendar import current_adjustment_date, next_adjustment_date, today_sast
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,18 +41,6 @@ def load_json(path: Path, default):
 def write_json(path: Path, payload) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-
-
-def next_adjustment_date(today: date) -> str:
-    month = today.month + 1
-    year = today.year
-    if month == 13:
-        month = 1
-        year += 1
-    probe = date(year, month, 1)
-    while probe.weekday() != 2:
-        probe += timedelta(days=1)
-    return probe.isoformat()
 
 
 def load_manual_override() -> dict:
@@ -75,14 +66,22 @@ def _download_required(url: str, bucket: str) -> Path:
     raise RuntimeError(f"{bucket} download failed for url={url!r}; refusing to publish sample data")
 
 
-def _merge_forecast(candidate: dict, previous: dict | None) -> dict:
-    if any(candidate.get(key) is not None for key in ("petrol_95_estimated_change_cents", "diesel_50ppm_estimated_change_cents")):
-        return candidate
-    previous_forecast = (previous or {}).get("forecast", {})
-    if previous_forecast.get("as_of_date"):
-        age = (date.today() - datetime.strptime(previous_forecast["as_of_date"], "%Y-%m-%d").date()).days
-        if age < 3:
-            return deepcopy(previous_forecast)
+def _merge_forecast(candidate: dict, previous: dict | None, today: date | None = None) -> dict:
+    today = today or today_sast()
+    effective = current_adjustment_date(today)
+    # The new CEF review starts on the Friday before the monthly price change.
+    review_start = effective - timedelta(days=(effective.weekday() - 4) % 7)
+    for forecast in (candidate, (previous or {}).get("forecast", {})):
+        try:
+            as_of = date.fromisoformat(forecast["as_of_date"])
+            start = date.fromisoformat(forecast["review_period_start"])
+            end = date.fromisoformat(forecast["review_period_end"])
+            price_date = date.fromisoformat(forecast["prices_effective_date"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if (0 <= (today - as_of).days < 3 and review_start <= start <= end == as_of
+                and price_date == effective):
+            return deepcopy(forecast)
     return {
         "petrol_95_estimated_change_cents": None,
         "diesel_50ppm_estimated_change_cents": None,
@@ -91,6 +90,42 @@ def _merge_forecast(candidate: dict, previous: dict | None) -> dict:
         "confidence": "unknown",
         "as_of_date": None,
     }
+
+
+def _load_official_prices(previous: dict | None, today: date, logs: list[str]):
+    expected = current_adjustment_date(today).isoformat()
+    explicit = os.getenv("OFFICIAL_PRICES_URL", "")
+    result = None
+    try:
+        url = _resolve_source_url(explicit, "official")
+        path = _download_required(url, "official prices")
+        result = dmre.parse(path, url, previous_prices=(previous or {}).get("prices"))
+        if result.ok:
+            for values in result.payload["prices"].values():
+                values.setdefault("effective_date", result.payload["effective_date"])
+            if result.payload["effective_date"] == expected:
+                return result
+        logs.append(f"DMPR schedule unavailable or not effective {expected}: {result.error or (result.payload or {}).get('effective_date')}")
+    except Exception as exc:
+        logs.append(f"DMPR schedule failed: {exc}")
+    if explicit:
+        raise RuntimeError("\n".join(logs))
+
+    baselines = []
+    if result and result.ok:
+        baselines.append(result.payload["prices"])
+    previous_url = ((previous or {}).get("sources") or {}).get("official_prices_url", "")
+    if urlparse(previous_url).scheme in {"https", "http"}:
+        baselines.append((previous or {}).get("prices", {}))
+    baselines.sort(key=lambda prices: min((v.get("effective_date", "") for v in prices.values()), default=""), reverse=True)
+    url = discover_latest_cef_release(today)
+    path = _download_required(url, "CEF monthly prices")
+    for baseline in baselines:
+        fallback = cef.parse_monthly_prices(path, url, baseline)
+        if fallback.ok and fallback.payload["effective_date"] == expected:
+            logs.append("Using CEF monthly announcement with a verified price baseline")
+            return fallback
+    raise RuntimeError("\n".join(logs + [f"No verified official prices effective {expected}; keeping published data unchanged"]))
 
 
 def _build_recommendations(dataset: dict) -> dict[str, dict]:
@@ -109,17 +144,13 @@ def _build_recommendations(dataset: dict) -> dict[str, dict]:
 
 def build_dataset(previous: dict | None = None) -> tuple[dict, list[str]]:
     logs: list[str] = []
-    official_url_env = os.getenv("OFFICIAL_PRICES_URL", "")
+    today = today_sast()
     forecast_url_env = os.getenv("FORECAST_URL", "")
     secondary_url = os.getenv("SECONDARY_VALIDATION_URL", "")
 
-    official_url = _resolve_source_url(official_url_env, "official")
     forecast_url = _resolve_source_url(forecast_url_env, "forecast")
-    official_path = _download_required(official_url, "official prices")
     forecast_path = _download_required(forecast_url, "forecast")
-
-    previous_prices = (previous or {}).get("prices")
-    official_result = dmre.parse(official_path, official_url or official_path.name, previous_prices=previous_prices)
+    official_result = _load_official_prices(previous, today, logs)
     forecast_result = cef.parse(forecast_path, forecast_url or forecast_path.name)
 
     secondary_download = safe_download(secondary_url, RAW_DIR) if secondary_url else None
@@ -129,11 +160,20 @@ def build_dataset(previous: dict | None = None) -> tuple[dict, list[str]]:
         logs.append(f"official_prices failed: {official_result.error}")
         raise RuntimeError("\n".join(logs))
 
-    forecast_payload = forecast_result.payload if forecast_result.ok else {}
     if not forecast_result.ok:
-        logs.append(f"forecast failed: {forecast_result.error}")
-        if not ((previous or {}).get("forecast") or {}).get("as_of_date"):
-            raise RuntimeError("\n".join(logs + ["forecast required; refusing to publish sample data"]))
+        raise RuntimeError(f"CEF report failed: {forecast_result.error}; keeping published data unchanged")
+    forecast_payload = forecast_result.payload
+    if forecast_payload.get("prices_effective_date") != current_adjustment_date(today).isoformat():
+        raise RuntimeError("CEF report does not confirm the current price schedule; keeping published data unchanged")
+    for fuel in SUPPORTED_FUELS:
+        official = official_result.payload["prices"][fuel]["inland_cents_per_litre"]
+        reported = forecast_payload.get("inland_prices", {}).get(fuel)
+        if reported is None or abs(official - reported) > 1:
+            raise RuntimeError(f"{fuel}: official prices disagree with CEF daily prices ({official} vs {reported})")
+    merged_forecast = _merge_forecast(forecast_payload, previous, today)
+    forecast_available = merged_forecast.get("as_of_date") is not None
+    if not forecast_available:
+        logs.append("::warning::No recent forecast for the current review period; publishing prices without timing advice")
 
     adjustments = official_result.payload.get("adjustments") or {}
     dataset = {
@@ -141,10 +181,10 @@ def build_dataset(previous: dict | None = None) -> tuple[dict, list[str]]:
         "last_updated": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "status": "ok",
         "manual_override": False,
-        "next_adjustment_date": next_adjustment_date(date.today()),
+        "next_adjustment_date": next_adjustment_date(today),
         "source_status": {
             "official_prices": "ok" if official_result.ok else "error",
-            "forecast": "ok" if forecast_result.ok else "error",
+            "forecast": "ok" if forecast_available else "unavailable",
         },
         "prices": {
             fuel_key: prices
@@ -156,7 +196,7 @@ def build_dataset(previous: dict | None = None) -> tuple[dict, list[str]]:
             for fuel_key, value in adjustments.items()
             if fuel_key in SUPPORTED_FUELS
         },
-        "forecast": _merge_forecast(forecast_payload, previous),
+        "forecast": merged_forecast,
         "recommendation": {},
         "sources": {
             "official_prices_url": official_result.source_url,

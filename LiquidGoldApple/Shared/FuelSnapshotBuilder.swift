@@ -21,15 +21,26 @@ public enum FuelSnapshotBuilder {
         }
 
         let currentPrice = priceSet.currentPrice(for: selection.region)
-        let nextPrice = recommendation.nextPriceCentsPerLitre?.price(for: selection.region)
         let updatedDate = isoDateTime(loadedPayload.payload.lastUpdated)
-        let bestFillUpDate = isoDate(recommendation.bestFillUpDate)
-        let nextAdjustmentDate = isoDate(loadedPayload.payload.nextAdjustmentDate)
-        let isStale = updatedDate.map { now.timeIntervalSince($0) > staleWindow } ?? true
+        let today = calendar.startOfDay(for: now)
+        let effectiveDate = isoDate(priceSet.effectiveDate)
+        let adjustmentDate = isoDate(loadedPayload.payload.nextAdjustmentDate)
+        let priceIsCurrent = effectiveDate == currentAdjustmentDate(today)
+        let updateIsRecent = updatedDate.map { (0...staleWindow).contains(now.timeIntervalSince($0)) } ?? false
+        let forecastIsRecent = isoDate(loadedPayload.payload.forecast.asOfDate).map {
+            let age = calendar.dateComponents([.day], from: $0, to: today).day ?? -1
+            return (0..<3).contains(age) && $0 >= (effectiveDate ?? .distantFuture)
+        } ?? false
+        let adjustmentIsFuture = adjustmentDate.map { $0 > today } ?? false
+        let sourcesAreOK = loadedPayload.payload.sourceStatus.officialPrices == "ok"
+            && loadedPayload.payload.sourceStatus.forecast == "ok"
+        let adviceIsValid = priceIsCurrent && updateIsRecent && forecastIsRecent && adjustmentIsFuture && sourcesAreOK
+        let isStale = !priceIsCurrent || !updateIsRecent
         let isFallback = loadedPayload.source != .remote
+        let change = adviceIsValid ? recommendation.changeCentsPerLitre : nil
 
         // Cents * litres / 100 = rands on the next fill if the forecast holds.
-        let estimatedTankImpact = recommendation.changeCentsPerLitre.map { ($0 * selection.tankSizeLitres) / 100 }
+        let estimatedTankImpact = change.map { ($0 * selection.tankSizeLitres) / 100 }
 
         var statusParts: [String] = []
         if isFallback {
@@ -41,26 +52,45 @@ public enum FuelSnapshotBuilder {
         if statusParts.isEmpty {
             statusParts.append("Live data")
         }
+        if !adviceIsValid {
+            statusParts.append("Forecast unavailable")
+        }
 
         return FuelSnapshot(
             selection: selection,
             currentPrice: currentPrice,
-            nextPrice: nextPrice,
-            change: recommendation.changeCentsPerLitre,
+            priceEffectiveDate: effectiveDate,
+            nextPrice: adviceIsValid ? recommendation.nextPriceCentsPerLitre?.price(for: selection.region) : nil,
+            change: change,
             estimatedTankImpact: estimatedTankImpact,
-            nextAdjustmentDate: nextAdjustmentDate,
-            bestFillUpDate: bestFillUpDate,
-            recommendationAction: recommendation.action,
-            recommendationText: recommendation.headline,
-            recommendationBody: recommendation.body,
+            nextAdjustmentDate: adjustmentIsFuture ? adjustmentDate : nil,
+            bestFillUpDate: adviceIsValid ? isoDate(recommendation.bestFillUpDate) : nil,
+            recommendationAction: adviceIsValid ? recommendation.action : "unknown",
+            recommendationText: adviceIsValid ? recommendation.headline : "Forecast unavailable",
+            recommendationBody: adviceIsValid ? recommendation.body : "Showing the last verified price. Fresh data is needed before recommending when to fill.",
             confidenceText: confidenceText(
                 forecast: loadedPayload.payload.forecast,
-                isStale: isStale
+                isStale: !adviceIsValid
             ),
             statusText: statusParts.joined(separator: " • "),
             isStale: isStale,
             isFallback: isFallback
         )
+    }
+
+    private static var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Africa/Johannesburg")!
+        return calendar
+    }
+
+    private static func currentAdjustmentDate(_ today: Date) -> Date? {
+        guard let month = calendar.dateInterval(of: .month, for: today)?.start else { return nil }
+        let offset = (4 - calendar.component(.weekday, from: month) + 7) % 7
+        guard let adjustment = calendar.date(byAdding: .day, value: offset, to: month) else { return nil }
+        if today >= adjustment { return adjustment }
+        guard let prior = calendar.date(byAdding: .day, value: -1, to: month) else { return nil }
+        return currentAdjustmentDate(prior)
     }
 
     private static func confidenceText(forecast: ForecastPayload, isStale: Bool) -> String {
@@ -77,6 +107,7 @@ public enum FuelSnapshotBuilder {
         guard let value else { return nil }
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate]
+        formatter.timeZone = calendar.timeZone
         return formatter.date(from: value)
     }
 

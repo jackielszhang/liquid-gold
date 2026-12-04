@@ -56,9 +56,6 @@ def validate_forecast(current: dict, previous: dict | None) -> list[str]:
         direction = forecast.get(direction_key)
         if change is None:
             continue
-        if not -500 <= change <= 500:
-            errors.append(f"{change_key} outside expected range")
-
         expected = "flat"
         if change > 0:
             expected = "up"

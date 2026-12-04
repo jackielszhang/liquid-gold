@@ -40,6 +40,52 @@ final class FuelSharedTests: XCTestCase {
         )
         XCTAssertEqual(snapshot?.isStale, true)
         XCTAssertEqual(snapshot?.isFallback, true)
+        XCTAssertNil(snapshot?.change)
+        XCTAssertNil(snapshot?.nextPrice)
+        XCTAssertNil(snapshot?.estimatedTankImpact)
+        XCTAssertNil(snapshot?.bestFillUpDate)
+        XCTAssertEqual(snapshot?.recommendationAction, "unknown")
+    }
+
+    func testRecentDownloadCannotMakeExpiredPricesAndAdviceCurrent() throws {
+        var payload = try samplePayload()
+        payload.lastUpdated = "2026-08-06T08:00:00Z"
+        let snapshot = FuelSnapshotBuilder.build(
+            loadedPayload: LoadedFuelPayload(payload: payload, source: .remote),
+            selection: FuelSelection(region: .inland, fuelType: .petrol95),
+            now: timestamp("2026-08-06T09:00:00Z")
+        )
+        XCTAssertEqual(snapshot?.currentPrice, 2587)
+        XCTAssertEqual(snapshot?.isStale, true)
+        XCTAssertNil(snapshot?.change)
+        XCTAssertNil(snapshot?.nextAdjustmentDate)
+        XCTAssertEqual(snapshot?.recommendationText, "Forecast unavailable")
+    }
+
+    func testOldForecastIsHiddenEvenWhenDownloadIsFresh() throws {
+        var payload = try samplePayload()
+        payload.lastUpdated = "2026-07-10T08:00:00Z"
+        let snapshot = FuelSnapshotBuilder.build(
+            loadedPayload: LoadedFuelPayload(payload: payload, source: .remote),
+            selection: FuelSelection(region: .coastal, fuelType: .petrol95),
+            now: timestamp("2026-07-10T09:00:00Z")
+        )
+        XCTAssertEqual(snapshot?.isStale, false)
+        XCTAssertNil(snapshot?.change)
+        XCTAssertNil(snapshot?.bestFillUpDate)
+    }
+
+    func testPricesExpireAtSouthAfricanMidnightOnAdjustmentDay() throws {
+        var payload = try samplePayload()
+        payload.lastUpdated = "2026-08-04T20:00:00Z"
+        payload.forecast.asOfDate = "2026-08-04"
+        let loaded = LoadedFuelPayload(payload: payload, source: .remote)
+        let selection = FuelSelection(region: .coastal, fuelType: .petrol95)
+        let before = FuelSnapshotBuilder.build(loadedPayload: loaded, selection: selection, now: timestamp("2026-08-04T21:59:00Z"))
+        let after = FuelSnapshotBuilder.build(loadedPayload: loaded, selection: selection, now: timestamp("2026-08-04T22:00:00Z"))
+        XCTAssertEqual(before?.change, -80)
+        XCTAssertNil(after?.change)
+        XCTAssertEqual(after?.isStale, true)
     }
 
     func testSettingsRoundTrip() throws {
