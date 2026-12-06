@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-12-05T15:31:52Z",
+  "last_updated": "2026-12-05T23:59:59Z",
   "status": "ok",
   "manual_override": false,
   "next_adjustment_date": "2027-01-06",
   "source_status": {
     "official_prices": "ok",
-    "forecast": "ok"
+    "forecast": "unavailable"
   },
   "prices": {
     "petrol_95": {
@@ -25,45 +25,31 @@
     "diesel_50ppm": -94
   },
   "forecast": {
-    "as_of_date": "2026-12-03",
-    "petrol_95_estimated_change_cents": -322,
-    "diesel_50ppm_estimated_change_cents": -323,
-    "direction": "down",
-    "diesel_50ppm_direction": "down",
-    "confidence": "high",
-    "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/12/Daily-03-12-2026.pdf",
-    "review_period_start": "2026-11-27",
-    "review_period_end": "2026-12-03",
-    "prices_effective_date": "2026-12-02",
-    "inland_prices": {
-      "petrol_95": 2672,
-      "diesel_50ppm": 3066
-    }
+    "petrol_95_estimated_change_cents": null,
+    "diesel_50ppm_estimated_change_cents": null,
+    "direction": "unknown",
+    "diesel_50ppm_direction": "unknown",
+    "confidence": "unknown",
+    "as_of_date": null
   },
   "recommendation": {
     "petrol_95": {
-      "action": "wait",
-      "headline": "Wait if you can",
-      "body": "CEF basic fuel price pressure points lower. Tax, levy and margin changes can alter the final adjustment.",
-      "reason": "Petrol 95 is currently estimated to decrease by about 322c/L.",
-      "best_fill_up_date": "2027-01-06",
-      "next_price_cents_per_litre": {
-        "coastal_cents_per_litre": 2263,
-        "inland_cents_per_litre": 2350
-      },
-      "change_cents_per_litre": -322
+      "action": "unknown",
+      "headline": "Forecast unavailable",
+      "body": "Current price is available, but the next adjustment is still unclear.",
+      "reason": "No recent petrol 95 forecast could be parsed.",
+      "best_fill_up_date": null,
+      "next_price_cents_per_litre": null,
+      "change_cents_per_litre": null
     },
     "diesel_50ppm": {
-      "action": "wait",
-      "headline": "Wait if you can",
-      "body": "CEF basic fuel price pressure points lower. Tax, levy and margin changes can alter the final adjustment.",
-      "reason": "Diesel 50ppm is currently estimated to decrease by about 323c/L.",
-      "best_fill_up_date": "2027-01-06",
-      "next_price_cents_per_litre": {
-        "coastal_cents_per_litre": 2656,
-        "inland_cents_per_litre": 2743
-      },
-      "change_cents_per_litre": -323
+      "action": "unknown",
+      "headline": "Forecast unavailable",
+      "body": "Current price is available, but the next adjustment is still unclear.",
+      "reason": "No recent diesel 50ppm forecast could be parsed.",
+      "best_fill_up_date": null,
+      "next_price_cents_per_litre": null,
+      "change_cents_per_litre": null
     }
   },
   "sources": {
