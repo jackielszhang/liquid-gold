@@ -2,7 +2,7 @@
   "schema_version": 2,
   "api_version": "v1",
   "month": "2026-12",
-  "generated_at": "2026-12-06T15:34:48Z",
+  "generated_at": "2026-12-07T00:09:20Z",
   "disclaimer": "Unofficial scrape of public CEF/DMPR figures. Not government data. Best-effort; may lag or fail if upstream layouts change.",
   "official": {
     "effective_date": "2026-12-02",
@@ -20,7 +20,7 @@
         "inland_cents_per_litre": 3066
       }
     },
-    "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/12/Press-Release-27-November-2026-Change-02-December-2026.pdf"
+    "source_url": "https://www.dmpr.gov.za/API/Evotiva-UserFiles/FileActionsServices/DownloadFile?ItemId=3571&ModuleId=2305&TabId=154"
   },
   "daily_forecasts": [
     {

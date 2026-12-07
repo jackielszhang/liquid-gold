@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-12-06T15:34:48Z",
+  "last_updated": "2026-12-07T00:09:20Z",
   "status": "ok",
   "manual_override": false,
   "next_adjustment_date": "2027-01-06",
@@ -20,10 +20,7 @@
       "effective_date": "2026-12-02"
     }
   },
-  "adjustments": {
-    "petrol_95": -352,
-    "diesel_50ppm": -94
-  },
+  "adjustments": {},
   "forecast": {
     "petrol_95_estimated_change_cents": null,
     "diesel_50ppm_estimated_change_cents": null,
@@ -53,7 +50,7 @@
     }
   },
   "sources": {
-    "official_prices_url": "https://cefgroup.co.za/wp-content/uploads/2026/12/Press-Release-27-November-2026-Change-02-December-2026.pdf",
+    "official_prices_url": "https://www.dmpr.gov.za/API/Evotiva-UserFiles/FileActionsServices/DownloadFile?ItemId=3571&ModuleId=2305&TabId=154",
     "forecast_url": "https://cefgroup.co.za/wp-content/uploads/2026/12/Daily-03-12-2026.pdf",
     "validation_url": ""
   }

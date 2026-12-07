@@ -2,8 +2,8 @@
   "schema_version": 2,
   "api_version": "v1",
   "disclaimer": "Unofficial scrape of public CEF/DMPR figures. Not government data. Best-effort; may lag or fail if upstream layouts change.",
-  "last_updated": "2026-12-06T15:34:48Z",
-  "generated_at": "2026-12-06T15:34:48Z",
+  "last_updated": "2026-12-07T00:09:20Z",
+  "generated_at": "2026-12-07T00:09:20Z",
   "status": "ok",
   "manual_override": false,
   "next_adjustment_date": "2027-01-06",
@@ -52,7 +52,7 @@
     }
   },
   "sources": {
-    "official_prices_url": "https://cefgroup.co.za/wp-content/uploads/2026/12/Press-Release-27-November-2026-Change-02-December-2026.pdf",
+    "official_prices_url": "https://www.dmpr.gov.za/API/Evotiva-UserFiles/FileActionsServices/DownloadFile?ItemId=3571&ModuleId=2305&TabId=154",
     "forecast_url": "https://cefgroup.co.za/wp-content/uploads/2026/12/Daily-03-12-2026.pdf",
     "validation_url": ""
   }
