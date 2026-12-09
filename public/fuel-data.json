@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-12-09T03:41:44Z",
+  "last_updated": "2026-12-09T20:45:17Z",
   "status": "ok",
   "manual_override": false,
   "next_adjustment_date": "2027-01-06",
@@ -22,15 +22,15 @@
   },
   "adjustments": {},
   "forecast": {
-    "as_of_date": "2026-12-07",
-    "petrol_95_estimated_change_cents": -246,
-    "diesel_50ppm_estimated_change_cents": -305,
+    "as_of_date": "2026-12-08",
+    "petrol_95_estimated_change_cents": -220,
+    "diesel_50ppm_estimated_change_cents": -301,
     "direction": "down",
     "diesel_50ppm_direction": "down",
     "confidence": "high",
-    "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/12/Daily-07-12-2026.pdf",
+    "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/12/Daily-08-12-2026.pdf",
     "review_period_start": "2026-11-27",
-    "review_period_end": "2026-12-07",
+    "review_period_end": "2026-12-08",
     "prices_effective_date": "2026-12-02",
     "inland_prices": {
       "petrol_95": 2672,
@@ -42,30 +42,30 @@
       "action": "wait",
       "headline": "Wait if you can",
       "body": "CEF basic fuel price pressure points lower. Tax, levy and margin changes can alter the final adjustment.",
-      "reason": "Petrol 95 is currently estimated to decrease by about 246c/L.",
+      "reason": "Petrol 95 is currently estimated to decrease by about 220c/L.",
       "best_fill_up_date": "2027-01-06",
       "next_price_cents_per_litre": {
-        "coastal_cents_per_litre": 2339,
-        "inland_cents_per_litre": 2426
+        "coastal_cents_per_litre": 2365,
+        "inland_cents_per_litre": 2452
       },
-      "change_cents_per_litre": -246
+      "change_cents_per_litre": -220
     },
     "diesel_50ppm": {
       "action": "wait",
       "headline": "Wait if you can",
       "body": "CEF basic fuel price pressure points lower. Tax, levy and margin changes can alter the final adjustment.",
-      "reason": "Diesel 50ppm is currently estimated to decrease by about 305c/L.",
+      "reason": "Diesel 50ppm is currently estimated to decrease by about 301c/L.",
       "best_fill_up_date": "2027-01-06",
       "next_price_cents_per_litre": {
-        "coastal_cents_per_litre": 2674,
-        "inland_cents_per_litre": 2761
+        "coastal_cents_per_litre": 2678,
+        "inland_cents_per_litre": 2765
       },
-      "change_cents_per_litre": -305
+      "change_cents_per_litre": -301
     }
   },
   "sources": {
     "official_prices_url": "https://www.dmpr.gov.za/API/Evotiva-UserFiles/FileActionsServices/DownloadFile?ItemId=3571&ModuleId=2305&TabId=154",
-    "forecast_url": "https://cefgroup.co.za/wp-content/uploads/2026/12/Daily-07-12-2026.pdf",
+    "forecast_url": "https://cefgroup.co.za/wp-content/uploads/2026/12/Daily-08-12-2026.pdf",
     "validation_url": ""
   }
 }
