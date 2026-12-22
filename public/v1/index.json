@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "api_version": "v1",
-  "generated_at": "2026-12-22T13:53:27Z",
+  "generated_at": "2026-12-22T20:24:19Z",
   "disclaimer": "Unofficial scrape of public CEF/DMPR figures. Not government data. Best-effort; may lag or fail if upstream layouts change.",
   "available_months": [
     "2026-11",
