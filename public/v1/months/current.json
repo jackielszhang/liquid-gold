@@ -2,7 +2,7 @@
   "schema_version": 2,
   "api_version": "v1",
   "month": "2026-12",
-  "generated_at": "2026-12-22T00:27:28Z",
+  "generated_at": "2026-12-22T13:53:27Z",
   "disclaimer": "Unofficial scrape of public CEF/DMPR figures. Not government data. Best-effort; may lag or fail if upstream layouts change.",
   "official": {
     "effective_date": "2026-12-02",
@@ -94,6 +94,15 @@
       "diesel_50ppm_direction": "down",
       "confidence": "high",
       "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/12/Daily-17-12-2026.pdf"
+    },
+    {
+      "as_of_date": "2026-12-21",
+      "petrol_95_estimated_change_cents": -120,
+      "diesel_50ppm_estimated_change_cents": -301,
+      "direction": "down",
+      "diesel_50ppm_direction": "down",
+      "confidence": "high",
+      "source_url": "https://cefgroup.co.za/wp-content/uploads/2026/12/Daily-21-12-2026.pdf"
     }
   ]
 }
