@@ -4,6 +4,7 @@ from copy import deepcopy
 from datetime import date
 from pathlib import Path
 from unittest import TestCase, mock
+from urllib.error import URLError
 
 from scripts import update_fuel_data as pipeline
 from scripts.fetch_sources import discover_latest_cef_release
@@ -108,3 +109,10 @@ class FreshnessTests(TestCase):
         current = '<a href="https://cefgroup.co.za/Press-Release-Change-02-December-2026.pdf">Current</a>'
         with mock.patch("scripts.fetch_sources.fetch_text", side_effect=[(index, "index"), (future, "2027"), (current, "2026")]):
             self.assertIn("02-December-2026", discover_latest_cef_release(date(2027, 1, 1)))
+
+
+    def test_monthly_rollover_unavailable_new_year_uses_effective_prior_release(self):
+        index = '<a href="https://cefgroup.co.za/2031-3/">2031</a><a href="https://cefgroup.co.za/2030-3/">2030</a>'
+        current = '<a href="https://cefgroup.co.za/Press-Release-Change-04-December-2030.pdf">Current</a>'
+        with mock.patch("scripts.fetch_sources.fetch_text", side_effect=[(index, "index"), URLError("404"), (current, "2030")]):
+            self.assertIn("04-December-2030", discover_latest_cef_release(date(2031, 1, 1)))
