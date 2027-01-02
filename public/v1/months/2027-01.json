@@ -1,0 +1,23 @@
+{
+  "schema_version": 2,
+  "api_version": "v1",
+  "month": "2027-01",
+  "generated_at": "2027-01-02T19:39:12Z",
+  "disclaimer": "Unofficial scrape of public CEF/DMPR figures. Not government data. Best-effort; may lag or fail if upstream layouts change.",
+  "official": {
+    "effective_date": "2026-12-02",
+    "adjustment_cents": {},
+    "prices": {
+      "petrol_95": {
+        "coastal_cents_per_litre": 2585,
+        "inland_cents_per_litre": 2672
+      },
+      "diesel_50ppm": {
+        "coastal_cents_per_litre": 2979,
+        "inland_cents_per_litre": 3066
+      }
+    },
+    "source_url": "https://www.dmpr.gov.za/API/Evotiva-UserFiles/FileActionsServices/DownloadFile?ItemId=3571&ModuleId=2305&TabId=154"
+  },
+  "daily_forecasts": []
+}
